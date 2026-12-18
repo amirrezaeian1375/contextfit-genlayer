@@ -1,0 +1,152 @@
+{
+  "evidence_type": "live_genlayer_studio_deployment",
+  "network": {
+    "name": "GenLayer Studio (Studionet)",
+    "chain_id": 61999,
+    "rpc_url": "https://studio.genlayer.com/api",
+    "explorer_base_url": "https://explorer-studio.genlayer.com"
+  },
+  "contract": {
+    "name": "ContextFit",
+    "source_path": "contracts/contextfit.py",
+    "source_sha256_lf": "ddd31b3d89a565d9363491dae03c171321f4bf824d89db1d52b3f54dec5dd240",
+    "genvm_header": "v0.4.0",
+    "depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+    "address": "0xe51fF67773b6065962Cd7cCf894E54020eC768A2",
+    "explorer_contract_url": "https://explorer-studio.genlayer.com/address/0xe51fF67773b6065962Cd7cCf894E54020eC768A2",
+    "deployer": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f"
+  },
+  "transactions": [
+    {
+      "step": "deploy",
+      "action": "Deploy ContextFit contract",
+      "tx_hash": "0x3dd3b3097f46ffcbc2fdd99b42e6b0f97b223349326b850afb9410e4610206b3",
+      "explorer_url": "https://explorer-studio.genlayer.com/tx/0x3dd3b3097f46ffcbc2fdd99b42e6b0f97b223349326b850afb9410e4610206b3",
+      "status": "FINALIZED",
+      "consensus_result": "MAJORITY_AGREE"
+    },
+    {
+      "step": "register_provider_groq",
+      "action": "register_provider('groq', 'GroqCloud', 'https://console.groq.com/docs/models')",
+      "tx_hash": "0x444f5bf7b1e086f2b76347116a188b7cd4da5ae28c22956dc4968d30a7872aba",
+      "explorer_url": "https://explorer-studio.genlayer.com/tx/0x444f5bf7b1e086f2b76347116a188b7cd4da5ae28c22956dc4968d30a7872aba",
+      "status": "FINALIZED",
+      "consensus_result": "MAJORITY_AGREE"
+    },
+    {
+      "step": "register_provider_cohere",
+      "action": "register_provider('cohere', 'Cohere', 'https://docs.cohere.com/docs/models')",
+      "tx_hash": "0xc0b4d798242c1f95aa994a4a9ec8cdd451a966faeebf394f2b63bb6231964fe4",
+      "explorer_url": "https://explorer-studio.genlayer.com/tx/0xc0b4d798242c1f95aa994a4a9ec8cdd451a966faeebf394f2b63bb6231964fe4",
+      "status": "FINALIZED",
+      "consensus_result": "MAJORITY_AGREE"
+    },
+    {
+      "step": "audit_workload_0_fit",
+      "action": "audit_workload('groq', 'openai/gpt-oss-120b', 60000, 32000, 10, False)",
+      "tx_hash": "0xe0f143a6f5c9e6e400e7b283379c088383e05e8f8dfd75a7b8aa0ed9bb48c579",
+      "explorer_url": "https://explorer-studio.genlayer.com/tx/0xe0f143a6f5c9e6e400e7b283379c088383e05e8f8dfd75a7b8aa0ed9bb48c579",
+      "status": "FINALIZED",
+      "consensus_result": "MAJORITY_AGREE"
+    },
+    {
+      "step": "audit_workload_1_output_cap_exceeded",
+      "action": "audit_workload('cohere', 'command-r-08-2024', 40000, 8000, 10, False)",
+      "tx_hash": "0x70b3e4946eca644852ac878fe35f5055c5dcc8d688f74e177c20890154cb1e94",
+      "explorer_url": "https://explorer-studio.genlayer.com/tx/0x70b3e4946eca644852ac878fe35f5055c5dcc8d688f74e177c20890154cb1e94",
+      "status": "FINALIZED",
+      "consensus_result": "MAJORITY_AGREE"
+    }
+  ],
+  "verified_onchain_reads": {
+    "get_owner": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f",
+    "get_provider_count": 2,
+    "get_provider_groq": {
+      "docs_url": "https://console.groq.com/docs/models",
+      "provider_id": "groq",
+      "provider_name": "GroqCloud",
+      "registrant": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f"
+    },
+    "get_provider_cohere": {
+      "docs_url": "https://docs.cohere.com/docs/models",
+      "provider_id": "cohere",
+      "provider_name": "Cohere",
+      "registrant": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f"
+    },
+    "get_audit_count": 2,
+    "audit_0": {
+      "is_route_safe": true,
+      "get_latest_model_verdict": "FIT",
+      "data": {
+        "allow_preview": false,
+        "base_total_tokens": 92000,
+        "caller": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f",
+        "context_deficit_tokens": 0,
+        "context_spare_tokens": 29872,
+        "context_tokens": 131072,
+        "context_utilization_bps": 7720,
+        "docs_url": "https://console.groq.com/docs/models",
+        "headroom_tokens": 9200,
+        "id": 0,
+        "input_tokens": 60000,
+        "lifecycle": "PRODUCTION",
+        "max_output_tokens": 65536,
+        "model_id": "openai/gpt-oss-120b",
+        "output_deficit_tokens": 0,
+        "output_spare_tokens": 33536,
+        "output_utilization_bps": 4882,
+        "provider_id": "groq",
+        "provider_name": "GroqCloud",
+        "published_spec": {
+          "context_tokens": 131072,
+          "found": true,
+          "lifecycle": "PRODUCTION",
+          "max_output_tokens": 65536
+        },
+        "required_output_tokens": 32000,
+        "required_total_tokens": 101200,
+        "route_safe": true,
+        "safety_headroom_pct": 10,
+        "supporting_quote": "GPT OSS 120B openai/gpt-oss-120b 500 $0.33 input $0.71 output 250K TPM 1K RPM 131,072 65,536 -",
+        "verdict": "FIT"
+      }
+    },
+    "audit_1": {
+      "is_route_safe": false,
+      "get_latest_model_verdict": "OUTPUT_CAP_EXCEEDED",
+      "data": {
+        "allow_preview": false,
+        "base_total_tokens": 48000,
+        "caller": "0x1C95Ba0bC5EccCe362eaEb8aD5aD5F60B9604d4f",
+        "context_deficit_tokens": 0,
+        "context_spare_tokens": 75200,
+        "context_tokens": 128000,
+        "context_utilization_bps": 4125,
+        "docs_url": "https://docs.cohere.com/docs/models",
+        "headroom_tokens": 4800,
+        "id": 1,
+        "input_tokens": 40000,
+        "lifecycle": "PRODUCTION",
+        "max_output_tokens": 4000,
+        "model_id": "command-r-08-2024",
+        "output_deficit_tokens": 4000,
+        "output_spare_tokens": 0,
+        "output_utilization_bps": 20000,
+        "provider_id": "cohere",
+        "provider_name": "Cohere",
+        "published_spec": {
+          "context_tokens": 128000,
+          "found": true,
+          "lifecycle": "PRODUCTION",
+          "max_output_tokens": 4000
+        },
+        "required_output_tokens": 8000,
+        "required_total_tokens": 52800,
+        "route_safe": false,
+        "safety_headroom_pct": 10,
+        "supporting_quote": "command-r-08-2024 Live command-r-08-2024 is an update of the Command R model, delivered in August 2024. Find more information in the changelog Text 128k 4k Chat",
+        "verdict": "OUTPUT_CAP_EXCEEDED"
+      }
+    }
+  }
+}
