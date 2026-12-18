@@ -788,4 +788,157 @@ class ContextFit(gl.contract.Contract):
 
         clean_model_id = _validate_model_id(model_id)
 
-        if type(input_tokens) is not int or not 
+        if type(input_tokens) is not int or not (
+            1 <= input_tokens <= MAX_MODEL_TOKENS
+        ):
+            raise gl.vm.UserError(
+                f"input_tokens must be an integer between 1 and {MAX_MODEL_TOKENS}"
+            )
+        if type(required_output_tokens) is not int or not (
+            1 <= required_output_tokens <= MAX_MODEL_TOKENS
+        ):
+            raise gl.vm.UserError(
+                f"required_output_tokens must be an integer between 1 and {MAX_MODEL_TOKENS}"
+            )
+        if type(safety_headroom_pct) is not int or not (
+            0 <= safety_headroom_pct <= MAX_HEADROOM_PCT
+        ):
+            raise gl.vm.UserError(
+                f"safety_headroom_pct must be an integer between 0 and {MAX_HEADROOM_PCT}"
+            )
+        if type(allow_preview) is not bool:
+            raise gl.vm.UserError("allow_preview must be a boolean")
+
+        provider = json.loads(raw_provider)
+        facts = self._verify_published_model_spec(
+            provider["provider_name"], clean_model_id, provider["docs_url"]
+        )
+        decision = _compute_routing_decision(
+            facts,
+            input_tokens,
+            required_output_tokens,
+            safety_headroom_pct,
+            allow_preview,
+        )
+
+        audit_id = int(self.next_audit_id)
+        self.next_audit_id = audit_id + 1
+
+        audit_record = {
+            "id": audit_id,
+            "caller": str(gl.message.sender_address),
+            "provider_id": slug,
+            "provider_name": provider["provider_name"],
+            "docs_url": provider["docs_url"],
+            "model_id": clean_model_id,
+            "input_tokens": input_tokens,
+            "required_output_tokens": required_output_tokens,
+            "safety_headroom_pct": safety_headroom_pct,
+            "allow_preview": allow_preview,
+            "published_spec": {
+                "found": facts["found"],
+                "lifecycle": facts["lifecycle"],
+                "context_tokens": facts["context_tokens"],
+                "max_output_tokens": facts["max_output_tokens"],
+            },
+            "supporting_quote": facts["quote"],
+            "verdict": decision["verdict"],
+            "route_safe": decision["route_safe"],
+            "lifecycle": decision["lifecycle"],
+            "context_tokens": decision["context_tokens"],
+            "max_output_tokens": decision["max_output_tokens"],
+            "base_total_tokens": decision["base_total_tokens"],
+            "headroom_tokens": decision["headroom_tokens"],
+            "required_total_tokens": decision["required_total_tokens"],
+            "context_utilization_bps": decision["context_utilization_bps"],
+            "output_utilization_bps": decision["output_utilization_bps"],
+            "context_spare_tokens": decision["context_spare_tokens"],
+            "context_deficit_tokens": decision["context_deficit_tokens"],
+            "output_spare_tokens": decision["output_spare_tokens"],
+            "output_deficit_tokens": decision["output_deficit_tokens"],
+        }
+        self.audits[audit_id] = json.dumps(audit_record, sort_keys=True)
+        model_key = f"{slug}:{clean_model_id.lower()}"
+        self.latest_model_verdicts[model_key] = decision["verdict"]
+        return audit_id
+
+    @gl.public.view
+    def get_owner(self) -> str:
+        return str(self.owner)
+
+    @gl.public.view
+    def get_provider(self, provider_id: str) -> str:
+        if type(provider_id) is not str:
+            return ""
+        slug = provider_id.strip().lower()
+        if not SLUG_RE.match(slug):
+            return ""
+        return self.providers.get(slug, "")
+
+    @gl.public.view
+    def get_provider_count(self) -> int:
+        return int(self.provider_count)
+
+    @gl.public.view
+    def get_audit(self, audit_id: int) -> str:
+        if type(audit_id) is not int:
+            return ""
+        if audit_id < 0 or audit_id >= int(self.next_audit_id):
+            return ""
+        return self.audits.get(audit_id, "")
+
+    @gl.public.view
+    def get_audit_count(self) -> int:
+        return int(self.next_audit_id)
+
+    @gl.public.view
+    def get_latest_model_verdict(self, provider_id: str, model_id: str) -> str:
+        if type(provider_id) is not str or type(model_id) is not str:
+            return ""
+        slug = provider_id.strip().lower()
+        clean_model = model_id.strip().lower()
+        if not SLUG_RE.match(slug) or not MODEL_ID_RE.match(model_id.strip()):
+            return ""
+        return self.latest_model_verdicts.get(f"{slug}:{clean_model}", "")
+
+    @gl.public.view
+    def is_route_safe(self, audit_id: int) -> bool:
+        raw = self.get_audit(audit_id)
+        if not raw:
+            return False
+        parsed = json.loads(raw)
+        return bool(parsed.get("verdict") == "FIT")
+
+    @gl.public.view
+    def policy_spec(self) -> str:
+        spec = {
+            "contract": "ContextFit",
+            "verdicts": [
+                "FIT",
+                "OUTPUT_CAP_EXCEEDED",
+                "CONTEXT_WINDOW_EXCEEDED",
+                "PREVIEW_RESTRICTED",
+                "MODEL_DEPRECATED",
+                "UNCLEAR",
+            ],
+            "lifecycles": ["PRODUCTION", "PREVIEW", "DEPRECATED", "UNCLEAR"],
+            "accepted_units": {
+                "TOKENS": 1,
+                "K": 1_000,
+                "M": 1_000_000,
+            },
+            "formulas": {
+                "base_total_tokens": "input_tokens + required_output_tokens",
+                "headroom_tokens": "ceil(base_total_tokens * safety_headroom_pct / 100)",
+                "required_total_tokens": "base_total_tokens + headroom_tokens",
+                "context_utilization_bps": "(required_total_tokens * 10000) // context_tokens",
+                "output_utilization_bps": "(required_output_tokens * 10000) // max_output_tokens",
+            },
+            "bounds": {
+                "input_tokens": [1, MAX_MODEL_TOKENS],
+                "required_output_tokens": [1, MAX_MODEL_TOKENS],
+                "safety_headroom_pct": [0, MAX_HEADROOM_PCT],
+                "published_tokens": [MIN_MODEL_TOKENS, MAX_MODEL_TOKENS],
+            },
+        }
+        return json.dumps(spec, sort_keys=True)
